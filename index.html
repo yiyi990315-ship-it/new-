@@ -1,0 +1,889 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>泳装市场数据分析 - 2024-2025年度</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script><style id="plotly.js-style-global"></style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&amp;family=Noto+Serif+SC:wght@700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #fcfcfc;
+            --main-black: #000000;
+            --light-grey: #efefef;
+            --dark-text: #1a1a1a;
+            --soft-grey: #94a3b8;
+            --card-bg: #ffffff;
+            --accent-blue: #2563eb;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Inter', 'PingFang SC', sans-serif;
+            color: var(--dark-text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        body.loaded { opacity: 1; }
+
+        .serif { font-family: 'Noto Serif SC', serif; }
+
+        /* 编辑状态样式 */
+        .editable {
+            position: relative;
+        }
+
+        .editable:hover {
+            outline: 2px dashed #3b82f6;
+            outline-offset: 2px;
+            cursor: text;
+            background-color: rgba(59, 130, 246, 0.05);
+            border-radius: 2px;
+        }
+
+        .editable:focus {
+            outline: 2px solid #3b82f6;
+            background: #f0f4ff;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .editable-hint {
+            position: absolute;
+            top: -20px;
+            right: 0;
+            font-size: 10px;
+            color: #3b82f6;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            font-weight: 600;
+        }
+
+        .editable:hover .editable-hint {
+            opacity: 1;
+        }
+
+        /* 顶部导航与标题 */
+        header {
+            background: white;
+            padding: 60px 8% 30px;
+            border-bottom: 1px solid var(--light-grey);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .title-area h1 {
+            margin: 0;
+            font-size: 36px;
+            letter-spacing: -0.02em;
+            color: var(--dark-text);
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .title-area p {
+            margin: 0 0 10px;
+            color: var(--soft-grey);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-weight: 700;
+        }
+
+        /* KPI核心指标区 */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 40px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid var(--light-grey);
+            transition: transform 0.3s ease;
+        }
+        .kpi-card:hover { transform: translateY(-4px); }
+
+        .kpi-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--soft-grey);
+            margin-bottom: 12px;
+            display: block;
+            font-weight: 700;
+        }
+
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--dark-text);
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .trend-up { color: #10b981; font-size: 12px; font-weight: 700; margin-left: 8px; }
+        .trend-down { color: #ef4444; font-size: 12px; font-weight: 700; margin-left: 8px; }
+
+        /* 内容板块布局 */
+        .content-section {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 24px;
+            margin-bottom: 40px;
+            border: 1px solid var(--light-grey);
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 30px;
+            font-family: 'Noto Serif SC', serif;
+            display: flex;
+            align-items: center;
+        }
+        h2::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: black;
+            margin-right: 12px;
+            display: inline-block;
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 40px;
+            margin-bottom: 20px;
+        }
+
+        .insight-text {
+            background: #f8fafc;
+            padding: 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.8;
+            border-left: 4px solid var(--main-black);
+        }
+
+        /* 表格样式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--soft-grey);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-align: left;
+            padding: 16px;
+        }
+
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--light-grey);
+        }
+
+        .badge {
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 11px;
+            background: #f1f5f9;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .badge.highlight {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* 编辑工具栏 */
+        .edit-toolbar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .edit-btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .edit-btn.primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .edit-btn.primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .edit-btn.secondary {
+            background: #f1f5f9;
+            color: #1a1a1a;
+            border: 1px solid #e2e8f0;
+        }
+
+        .edit-btn.secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .edit-btn.danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .edit-btn.danger:hover {
+            background: #fecaca;
+        }
+
+        /* 保存提示浮窗 */
+        #save-indicator {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #000;
+            color: #fff;
+            font-size: 12px;
+            padding: 12px 20px;
+            border-radius: 99px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 80px 0;
+            color: var(--soft-grey);
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .meta-info {
+            font-size: 12px;
+            color: var(--soft-grey);
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .title-area h1 { font-size: 28px; }
+            .edit-toolbar { flex-direction: row; top: auto; bottom: 20px; }
+        }
+
+        /* 编辑模式指示 */
+        .edit-mode-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .edit-mode-indicator.active {
+            opacity: 1;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width: 640px){.container{max-width:640px}}@media (min-width: 768px){.container{max-width:768px}}@media (min-width: 1024px){.container{max-width:1024px}}@media (min-width: 1280px){.container{max-width:1280px}}@media (min-width: 1536px){.container{max-width:1536px}}.flex{display:flex}.flex-col{flex-direction:column}.items-end{align-items:flex-end}.gap-4{gap:1rem}.text-right{text-align:right}.text-xs{font-size:0.75rem;line-height:1rem}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}</style></head>
+<body class="antialiased loaded">
+
+<div id="save-indicator" style="opacity: 1;">已保存到缓存</div>
+<div id="edit-mode-indicator" class="edit-mode-indicator active">编辑模式已启用</div>
+
+<!-- 编辑工具栏 -->
+<div class="edit-toolbar">
+    <button class="edit-btn primary" onclick="enableEditMode()">禁用编辑模式</button>
+    <button class="edit-btn secondary" onclick="saveToCache()">保存编辑</button>
+    <button class="edit-btn secondary" onclick="downloadHTML()">下载代码</button>
+    <button class="edit-btn danger" onclick="resetToDefault()">重置所有</button>
+</div>
+
+<header>
+    <div class="title-area">
+        <p id="top-label" class="editable" contenteditable="true" data-original="Market Analysis Report">Market Analysis Report</p>
+        <h1 id="main-title" class="editable" contenteditable="true" data-original="泳装市场数据分析">泳装市场数据分析</h1>
+    </div>
+    <div class="flex flex-col items-end gap-4">
+        <div id="meta-info" class="meta-info text-right text-xs text-slate-400 editable" contenteditable="true" data-original="
+            数据周期：2024.01 - 2025.10 &lt;br&gt;数据来源：淘宝、京东、抖音
+        ">
+            数据周期：2024.01 - 2025.10 <br>数据来源：淘宝、京东、抖音
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    
+    <!-- 全渠道综合对比 -->
+    <div class="content-section">
+        <h2 id="section-0-title" class="editable" contenteditable="true" data-original="全渠道综合对比：从分散到融合">全渠道综合对比：从分散到融合</h2>
+        
+        <h3 class="editable" contenteditable="true" data-original="&lt;br&gt;"><br></h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="指标项目">指标项目</th>
+                    <th class="editable" contenteditable="true" data-original="2024年全渠道">2024年全渠道</th>
+                    <th class="editable" contenteditable="true" data-original="2025年全渠道">2025年全渠道</th>
+                    <th class="editable" contenteditable="true" data-original="同比变化">同比变化</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="总销售额">总销售额</strong></td>
+                    <td class="editable" contenteditable="true" data-original="22.81 亿">22.81 亿</td>
+                    <td class="editable" contenteditable="true" data-original="23.21 亿">23.21 亿</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="+1.75%">+1.75%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="总销量">总销量</strong></td>
+                    <td class="editable" contenteditable="true" data-original="2,382.5 万">2,382.5 万</td>
+                    <td class="editable" contenteditable="true" data-original="2,334.5 万">2,334.5 万</td>
+                    <td><span class="badge editable" contenteditable="true" data-original="-2.01%">-2.01%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="平均客单价">平均客单价</strong></td>
+                    <td class="editable" contenteditable="true" data-original="95.77 元">95.77 元</td>
+                    <td class="editable" contenteditable="true" data-original="99.39 元">99.39 元</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="+3.84%">+3.84%</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3 class="editable" contenteditable="true" data-original="渠道份额变化">渠道份额变化</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="渠道">渠道</th>
+                    <th colspan="2" class="editable" contenteditable="true" data-original="2024年份额">2024年份额</th>
+                    <th colspan="2" class="editable" contenteditable="true" data-original="2025年份额">2025年份额</th>
+                    <th class="editable" contenteditable="true" data-original="变化趋势">变化趋势</th>
+                </tr>
+                <tr>
+                    <th></th>
+                    <th class="editable" contenteditable="true" data-original="销售额">销售额</th>
+                    <th class="editable" contenteditable="true" data-original="销量">销量</th>
+                    <th class="editable" contenteditable="true" data-original="销售额">销售额</th>
+                    <th class="editable" contenteditable="true" data-original="销量">销量</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="淘宝">淘宝</strong></td>
+                    <td class="editable" contenteditable="true" data-original="77.7%">77.7%</td>
+                    <td class="editable" contenteditable="true" data-original="74.6%">74.6%</td>
+                    <td><span class="badge editable" contenteditable="true" data-original="68.7%">68.7%</span></td>
+                    <td><span class="badge editable" contenteditable="true" data-original="64.0%">64.0%</span></td>
+                    <td><span class="badge" style="background: #fee2e2; color: #991b1b; editable" contenteditable="false" data-original="↓ 下降">↓ 下降</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="京东">京东</strong></td>
+                    <td class="editable" contenteditable="true" data-original="10.4%">10.4%</td>
+                    <td class="editable" contenteditable="true" data-original="10.8%">10.8%</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="16.3%">16.3%</span></td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="17.3%">17.3%</span></td>
+                    <td><span class="badge" style="background: #dcfce7; color: #166534;" contenteditable="false" data-original="↑ 上升">↑ 上升</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="抖音">抖音</strong></td>
+                    <td class="editable" contenteditable="true" data-original="11.9%">11.9%</td>
+                    <td class="editable" contenteditable="true" data-original="14.6%">14.6%</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="15.0%">15.0%</span></td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="18.7%">18.7%</span></td>
+                    <td><span class="badge" style="background: #dcfce7; color: #166534;" contenteditable="false" data-original="↑ 上升">↑ 上升</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;全渠道关键发现：&lt;/strong&gt;&lt;br&gt;
+            • &lt;strong&gt;整体市场稳定增长&lt;/strong&gt;：销售额增长1.75%，虽然销量略降2.01%，但客单价上升3.84%，说明消费升级趋势明显。&lt;br&gt;&lt;br&gt;
+            • &lt;strong&gt;淘宝份额持续下降&lt;/strong&gt;：从77.7%降至68.7%（销售额），从74.6%降至64.0%（销量），失去了绝对主导地位。用户正在向其他平台流失。&lt;br&gt;&lt;br&gt;
+            • &lt;strong&gt;京东和抖音双双上升&lt;/strong&gt;：京东销售额份额从10.4%升至16.3%，增长幅度最大。抖音销量份额从14.6%升至18.7%，成为销量第二大渠道。&lt;br&gt;&lt;br&gt;
+            • &lt;strong&gt;渠道分化趋势明确&lt;/strong&gt;：淘宝主打高端和品质，京东主打女性和品牌，抖音主打情绪经济和性价比。多渠道竞争格局已形成。
+        " style="margin-top: 30px;">
+            <strong>全渠道关键发现：</strong><br>
+            • <strong>整体市场稳定增长</strong>：销售额增长1.75%，虽然销量略降2.01%，但客单价上升3.84%，说明消费升级趋势明显。<br><br>
+            • <strong>淘宝份额持续下降</strong>：从77.7%降至68.7%（销售额），从74.6%降至64.0%（销量），失去了绝对主导地位。用户正在向其他平台流失。<br><br>
+            • <strong>京东和抖音双双上升</strong>：京东销售额份额从10.4%升至16.3%，增长幅度最大。抖音销量份额从14.6%升至18.7%，成为销量第二大渠道。<br><br>
+            • <strong>渠道分化趋势明确</strong>：淘宝主打高端和品质，京东主打女性和品牌，抖音主打情绪经济和性价比。多渠道竞争格局已形成。
+        </div>
+    </div>
+
+    <!-- 核心KPI (从顶部移至此处) -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <span class="kpi-label editable" contenteditable="true" data-original="2024年淘宝总销售额">2024年淘宝总销售额</span>
+            <div class="kpi-value editable" contenteditable="true" data-original="17.72 亿元">17.72 亿元</div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label editable" contenteditable="true" data-original="2025年淘宝总销售额">2025年淘宝总销售额</span>
+            <div class="kpi-value editable" contenteditable="true" data-original="15.94 亿元 &lt;span class=&quot;trend-down&quot;&gt;▼ 10.0%&lt;/span&gt;">15.94 亿元 <span class="trend-down">▼ 10.0%</span></div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label editable" contenteditable="true" data-original="2024年平均客单价">2024年平均客单价</span>
+            <div class="kpi-value editable" contenteditable="true" data-original="99.7 元">99.7 元</div>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label editable" contenteditable="true" data-original="2025年平均客单价">2025年平均客单价</span>
+            <div class="kpi-value editable" contenteditable="true" data-original="106.6 元 &lt;span class=&quot;trend-up&quot;&gt;▲ 6.9%&lt;/span&gt;">106.6 元 <span class="trend-up">▲ 6.9%</span></div>
+        </div>
+    </div>
+
+    <!-- 淘宝市场分析 -->
+    <div class="content-section">
+        <h2 id="section-1-title" class="editable" contenteditable="true" data-original="一、淘宝市场：消费升级的缩影">一、淘宝市场：消费升级的缩影</h2>
+        
+        <h3 class="editable" contenteditable="true" data-original="2024年淘宝各品类表现">2024年淘宝各品类表现</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="类目名称">类目名称</th>
+                    <th class="editable" contenteditable="true" data-original="销售额">销售额</th>
+                    <th class="editable" contenteditable="true" data-original="销量">销量</th>
+                    <th class="editable" contenteditable="true" data-original="客单价">客单价</th>
+                    <th class="editable" contenteditable="true" data-original="销售额占比">销售额占比</th>
+                    <th class="editable" contenteditable="true" data-original="销量占比">销量占比</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="连体泳衣">连体泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="7.44 亿">7.44 亿</td>
+                    <td class="editable" contenteditable="true" data-original="520.2 万">520.2 万</td>
+                    <td class="editable" contenteditable="true" data-original="143.1 元">143.1 元</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="42.0%">42.0%</span></td>
+                    <td class="editable" contenteditable="true" data-original="29.3%">29.3%</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="儿童泳衣/裤">儿童泳衣/裤</strong></td>
+                    <td class="editable" contenteditable="true" data-original="4.54 亿">4.54 亿</td>
+                    <td class="editable" contenteditable="true" data-original="611.1 万">611.1 万</td>
+                    <td class="editable" contenteditable="true" data-original="74.3 元">74.3 元</td>
+                    <td class="editable" contenteditable="true" data-original="25.6%">25.6%</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="34.4%">34.4%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="男士泳裤">男士泳裤</strong></td>
+                    <td class="editable" contenteditable="true" data-original="3.14 亿">3.14 亿</td>
+                    <td class="editable" contenteditable="true" data-original="439.6 万">439.6 万</td>
+                    <td class="editable" contenteditable="true" data-original="71.5 元">71.5 元</td>
+                    <td class="editable" contenteditable="true" data-original="17.7%">17.7%</td>
+                    <td class="editable" contenteditable="true" data-original="24.7%">24.7%</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="分体泳衣">分体泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="2.59 亿">2.59 亿</td>
+                    <td class="editable" contenteditable="true" data-original="206.5 万">206.5 万</td>
+                    <td class="editable" contenteditable="true" data-original="125.5 元">125.5 元</td>
+                    <td class="editable" contenteditable="true" data-original="14.6%">14.6%</td>
+                    <td class="editable" contenteditable="true" data-original="11.6%">11.6%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;关键发现：&lt;/strong&gt;&lt;br&gt;
+            • &lt;strong&gt;连体泳衣&lt;/strong&gt;是中流砥柱，销售额占比42%，均价最高（143元）。TOP50品牌占据81.9%销售额，市场集中度高。&lt;br&gt;
+            • &lt;strong&gt;儿童泳衣&lt;/strong&gt;销量占比最高（34%），但客单价最低（74元）。羽克以11.55%市场份额位居第一，李宁和特步分列二三。&lt;br&gt;
+            • &lt;strong&gt;男士泳裤&lt;/strong&gt;销量极大但单价低（71元）。李宁展现统治级地位（19.67%），几乎每卖出5条品牌泳裤就有1条是李宁。
+        " style="margin-top: 30px;">
+            <strong>关键发现：</strong><br>
+            • <strong>连体泳衣</strong>是中流砥柱，销售额占比42%，均价最高（143元）。TOP50品牌占据81.9%销售额，市场集中度高。<br>
+            • <strong>儿童泳衣</strong>销量占比最高（34%），但客单价最低（74元）。羽克以11.55%市场份额位居第一，李宁和特步分列二三。<br>
+            • <strong>男士泳裤</strong>销量极大但单价低（71元）。李宁展现统治级地位（19.67%），几乎每卖出5条品牌泳裤就有1条是李宁。
+        </div>
+
+        <h3 class="editable" contenteditable="true" data-original="2025年淘宝各品类表现">2025年淘宝各品类表现</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="类目名称">类目名称</th>
+                    <th class="editable" contenteditable="true" data-original="销售额">销售额</th>
+                    <th class="editable" contenteditable="true" data-original="销量">销量</th>
+                    <th class="editable" contenteditable="true" data-original="客单价">客单价</th>
+                    <th class="editable" contenteditable="true" data-original="同比变化">同比变化</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="连体泳衣">连体泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="7.38 亿">7.38 亿</td>
+                    <td class="editable" contenteditable="true" data-original="488 万">488 万</td>
+                    <td class="editable" contenteditable="true" data-original="151.5 元">151.5 元</td>
+                    <td><span class="badge editable" contenteditable="true" data-original="销量 -6.2%">销量 -6.2%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="儿童泳衣/裤">儿童泳衣/裤</strong></td>
+                    <td class="editable" contenteditable="true" data-original="3.62 亿">3.62 亿</td>
+                    <td class="editable" contenteditable="true" data-original="479 万">479 万</td>
+                    <td class="editable" contenteditable="true" data-original="75.6 元">75.6 元</td>
+                    <td><span class="badge editable" contenteditable="true" data-original="销量 -21.6%">销量 -21.6%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="男士泳裤">男士泳裤</strong></td>
+                    <td class="editable" contenteditable="true" data-original="2.51 亿">2.51 亿</td>
+                    <td class="editable" contenteditable="true" data-original="355 万">355 万</td>
+                    <td class="editable" contenteditable="true" data-original="70.7 元">70.7 元</td>
+                    <td><span class="badge editable" contenteditable="true" data-original="销量 -19.2%">销量 -19.2%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="分体泳衣">分体泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="2.43 亿">2.43 亿</td>
+                    <td class="editable" contenteditable="true" data-original="192 万">192 万</td>
+                    <td class="editable" contenteditable="true" data-original="126.6 元">126.6 元</td>
+                    <td><span class="badge editable" contenteditable="true" data-original="销量 -7.0%">销量 -7.0%</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;2025年变化分析：&lt;/strong&gt;&lt;br&gt;
+            • &lt;strong&gt;大盘缩水，但单价上涨&lt;/strong&gt;：销售额和销量双双下滑，销量跌幅接近16%，说明淘宝用户流失。但客单价从99.7元涨到106.6元，留在淘宝的用户对&quot;极致低价&quot;需求减少，愿意为品质和品牌支付更高溢价。&lt;br&gt;
+            • &lt;strong&gt;连体泳衣依然是中流砥柱&lt;/strong&gt;：均价达151.5元（去年143元），跌幅最小，占总GMV的46.3%。对高端品牌来说，淘宝连体赛道依然是最核心的利润场。&lt;br&gt;
+            • &lt;strong&gt;男士与儿童类目受冲击最严重&lt;/strong&gt;：销量下滑最明显，说明追求&quot;实用、高频更换&quot;的刚需人群在淘宝消费频次大幅下降。
+        " style="margin-top: 30px;">
+            <strong>2025年变化分析：</strong><br>
+            • <strong>大盘缩水，但单价上涨</strong>：销售额和销量双双下滑，销量跌幅接近16%，说明淘宝用户流失。但客单价从99.7元涨到106.6元，留在淘宝的用户对"极致低价"需求减少，愿意为品质和品牌支付更高溢价。<br>
+            • <strong>连体泳衣依然是中流砥柱</strong>：均价达151.5元（去年143元），跌幅最小，占总GMV的46.3%。对高端品牌来说，淘宝连体赛道依然是最核心的利润场。<br>
+            • <strong>男士与儿童类目受冲击最严重</strong>：销量下滑最明显，说明追求"实用、高频更换"的刚需人群在淘宝消费频次大幅下降。
+        </div>
+    </div>
+
+    <!-- 京东市场分析 -->
+    <div class="content-section">
+        <h2 id="section-2-title" class="editable" contenteditable="true" data-original="二、京东市场：高速增长的新势力">二、京东市场：高速增长的新势力</h2>
+        
+        <h3 class="editable" contenteditable="true" data-original="2024 vs 2025 对比">2024 vs 2025 对比</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="指标项目">指标项目</th>
+                    <th class="editable" contenteditable="true" data-original="2024年1-10月">2024年1-10月</th>
+                    <th class="editable" contenteditable="true" data-original="2025年1-10月">2025年1-10月</th>
+                    <th class="editable" contenteditable="true" data-original="同比变化">同比变化</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="总销售额">总销售额</strong></td>
+                    <td class="editable" contenteditable="true" data-original="2.38 亿">2.38 亿</td>
+                    <td class="editable" contenteditable="true" data-original="3.78 亿">3.78 亿</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="+58.8%">+58.8%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="总销量">总销量</strong></td>
+                    <td class="editable" contenteditable="true" data-original="257.3 万">257.3 万</td>
+                    <td class="editable" contenteditable="true" data-original="402.9 万">402.9 万</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="+56.6%">+56.6%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="平均件单价">平均件单价</strong></td>
+                    <td class="editable" contenteditable="true" data-original="92.41 元">92.41 元</td>
+                    <td class="editable" contenteditable="true" data-original="93.77 元">93.77 元</td>
+                    <td class="editable" contenteditable="true" data-original="+1.5%">+1.5%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;京东的逆袭：&lt;/strong&gt; 京东展现了强劲的增长势头，销售额和销量都实现了50%以上的增长。这得益于京东在女性消费领域的突破——女士泳衣成功逆袭，以1.51亿的销售额成为金额占比最高的类目。
+        " style="margin-top: 30px;">
+            <strong>京东的逆袭：</strong> 京东展现了强劲的增长势头，销售额和销量都实现了50%以上的增长。这得益于京东在女性消费领域的突破——女士泳衣成功逆袭，以1.51亿的销售额成为金额占比最高的类目。
+        </div>
+
+        <h3 class="editable" contenteditable="true" data-original="2024-2025年京东各品类表现">2024-2025年京东各品类表现</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="类目名称">类目名称</th>
+                    <th class="editable" contenteditable="true" data-original="销售额">销售额</th>
+                    <th class="editable" contenteditable="true" data-original="销量">销量</th>
+                    <th class="editable" contenteditable="true" data-original="件单价">件单价</th>
+                    <th class="editable" contenteditable="true" data-original="品牌冠军">品牌冠军</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="女士泳衣">女士泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="0.88亿—1.51 亿">0.88亿—1.51 亿</td>
+                    <td class="editable" contenteditable="true" data-original="65万—111.4 万">65万—111.4 万</td>
+                    <td class="editable" contenteditable="true" data-original="134.8元—136.3 元">134.8元—136.3 元</td>
+                    <td class="editable" contenteditable="true" data-original="李宁 (14.57%)">李宁 (14.57%)</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="男士泳衣">男士泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="0.98亿—1.29 亿">0.98亿—1.29 亿</td>
+                    <td class="editable" contenteditable="true" data-original="123万—171.3 万">123万—171.3 万</td>
+                    <td class="editable" contenteditable="true" data-original="79.52元—75.48 元">79.52元—75.48 元</td>
+                    <td class="editable" contenteditable="true" data-original="匹克 (20.25%)">匹克 (20.25%)</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="儿童游泳服饰">儿童游泳服饰</strong></td>
+                    <td class="editable" contenteditable="true" data-original="0.51亿—0.96 亿">0.51亿—0.96 亿</td>
+                    <td class="editable" contenteditable="true" data-original="68.7万—120.2 万">68.7万—120.2 万</td>
+                    <td class="editable" contenteditable="true" data-original="75.15元—80.43 元">75.15元—80.43 元</td>
+                    <td class="editable" contenteditable="true" data-original="佑游 (16.43%)">佑游 (16.43%)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;关键变化：&lt;/strong&gt;&lt;br&gt;
+            • &lt;strong&gt;女士泳衣逆袭成功&lt;/strong&gt;：件单价保持稳定（136元），销量翻倍（65万→111万）。李宁稳坐头把交椅，但361°和范德安追赶势头猛。&lt;br&gt;
+            • &lt;strong&gt;男士泳衣品牌格局剧变&lt;/strong&gt;：匹克凭借20.25%销量占比超越李宁成为第一，主要得益于极致性价比策略。&lt;br&gt;
+            • &lt;strong&gt;儿童泳衣均价上升&lt;/strong&gt;：从75元微涨至80元，说明京东家长越来越愿意为更好品质和品牌买单。
+        " style="margin-top: 30px;">
+            <strong>关键变化：</strong><br>
+            • <strong>女士泳衣逆袭成功</strong>：件单价保持稳定（136元），销量翻倍（65万→111万）。李宁稳坐头把交椅，但361°和范德安追赶势头猛。<br>
+            • <strong>男士泳衣品牌格局剧变</strong>：匹克凭借20.25%销量占比超越李宁成为第一，主要得益于极致性价比策略。<br>
+            • <strong>儿童泳衣均价上升</strong>：从75元微涨至80元，说明京东家长越来越愿意为更好品质和品牌买单。
+        </div>
+    </div>
+
+    <!-- 抖音市场分析 -->
+    <div class="content-section">
+        <h2 id="section-3-title" class="editable" contenteditable="true" data-original="三、抖音市场：内容驱动的增长引擎">三、抖音市场：内容驱动的增长引擎</h2>
+        
+        <h3 class="editable" contenteditable="true" data-original="2024 vs 2025 对比">2024 vs 2025 对比</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="指标项目">指标项目</th>
+                    <th class="editable" contenteditable="true" data-original="2024年1-10月">2024年1-10月</th>
+                    <th class="editable" contenteditable="true" data-original="2025年1-10月">2025年1-10月</th>
+                    <th class="editable" contenteditable="true" data-original="同比变化">同比变化</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="总销售额">总销售额</strong></td>
+                    <td class="editable" contenteditable="true" data-original="2.71 亿">2.71 亿</td>
+                    <td class="editable" contenteditable="true" data-original="3.49 亿">3.49 亿</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="+28.8%">+28.8%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="总销量">总销量</strong></td>
+                    <td class="editable" contenteditable="true" data-original="347.8 万">347.8 万</td>
+                    <td class="editable" contenteditable="true" data-original="436.5 万">436.5 万</td>
+                    <td><span class="badge highlight editable" contenteditable="true" data-original="+25.5%">+25.5%</span></td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="平均件单价">平均件单价</strong></td>
+                    <td class="editable" contenteditable="true" data-original="77.91 元">77.91 元</td>
+                    <td class="editable" contenteditable="true" data-original="80.02 元">80.02 元</td>
+                    <td class="editable" contenteditable="true" data-original="+2.7%">+2.7%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;抖音的稳健增长：&lt;/strong&gt; 抖音不仅卖出更多泳衣（销量+25%），而且卖得越来越贵（单价微涨）。连体泳衣均价从89元涨到99.5元，接近100元大关。这表明社交媒体正在成为消费升级的重要阵地。
+        " style="margin-top: 30px;">
+            <strong>抖音的稳健增长：</strong> 抖音不仅卖出更多泳衣（销量+25%），而且卖得越来越贵（单价微涨）。连体泳衣均价从89元涨到99.5元，接近100元大关。这表明社交媒体正在成为消费升级的重要阵地。
+        </div>
+
+        <h3 class="editable" contenteditable="true" data-original="2024-2025年抖音各品类表现">2024-2025年抖音各品类表现</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th class="editable" contenteditable="true" data-original="类目名称">类目名称</th>
+                    <th class="editable" contenteditable="true" data-original="销售额">销售额</th>
+                    <th class="editable" contenteditable="true" data-original="销量">销量</th>
+                    <th class="editable" contenteditable="true" data-original="件单价">件单价</th>
+                    <th class="editable" contenteditable="true" data-original="品牌冠军">品牌冠军</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="连体泳衣">连体泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="1.56亿—1.98 亿">1.56亿—1.98 亿</td>
+                    <td class="editable" contenteditable="true" data-original="174.9万—198.8 万">174.9万—198.8 万</td>
+                    <td class="editable" contenteditable="true" data-original="89.29—99.50 元">89.29—99.50 元</td>
+                    <td class="editable" contenteditable="true" data-original="TOSWIM/拓胜 (11.51%)">TOSWIM/拓胜 (11.51%)</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="分体泳衣">分体泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="0.42亿—0.71 亿">0.42亿—0.71 亿</td>
+                    <td class="editable" contenteditable="true" data-original="50.2万—92.7 万">50.2万—92.7 万</td>
+                    <td class="editable" contenteditable="true" data-original="85.08—76.58 元">85.08—76.58 元</td>
+                    <td class="editable" contenteditable="true" data-original="鸿星尔克 (15.18%)">鸿星尔克 (15.18%)</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="男士泳衣">男士泳衣</strong></td>
+                    <td class="editable" contenteditable="true" data-original="0.39亿—0.62 亿">0.39亿—0.62 亿</td>
+                    <td class="editable" contenteditable="true" data-original="80.4万—120.3 万">80.4万—120.3 万</td>
+                    <td class="editable" contenteditable="true" data-original="48.95—51.29 元">48.95—51.29 元</td>
+                    <td class="editable" contenteditable="true" data-original="特步 (20.29%)">特步 (20.29%)</td>
+                </tr>
+                <tr>
+                    <td><strong class="editable" contenteditable="true" data-original="女士泳衣/裤">女士泳衣/裤</strong></td>
+                    <td class="editable" contenteditable="true" data-original="0.32亿—0.19 亿">0.32亿—0.19 亿</td>
+                    <td class="editable" contenteditable="true" data-original="42.3万—24.7 万">42.3万—24.7 万</td>
+                    <td class="editable" contenteditable="true" data-original="77.91—75.95 元">77.91—75.95 元</td>
+                    <td class="editable" contenteditable="true" data-original="佑游 (18.43%)">佑游 (18.43%)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="insight-text editable" contenteditable="true" data-original="
+            &lt;strong&gt;品牌亮点：&lt;/strong&gt;&lt;br&gt;
+            • &lt;strong&gt;鸿星尔克 (ERKE)&lt;/strong&gt;在分体泳衣拿下15.18%份额，夺得第一。&lt;br&gt;
+            • &lt;strong&gt;特步 (Xtep)&lt;/strong&gt;在男士泳衣占据20%以上份额。&lt;br&gt;
+            • 这些有国民知名度的品牌，通过短视频和直播精准触达了大量&quot;小镇青年&quot;和&quot;精致妈妈&quot;群体。
+        " style="margin-top: 30px;">
+            <strong>品牌亮点：</strong><br>
+            • <strong>鸿星尔克 (ERKE)</strong>在分体泳衣拿下15.18%份额，夺得第一。<br>
+            • <strong>特步 (Xtep)</strong>在男士泳衣占据20%以上份额。<br>
+            • 这些有国民知名度的品牌，通过短视频和直播精准触达了大量"小镇青年"和"精致妈妈"群体。
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <p class="editable" contenteditable="true" data-original="泳装市场数据分析报告 | 2024-2025年度 | 数据来源：淘宝、京东、抖音">泳装市场数据分析报告 | 2024-2025年度 | 数据来源：淘宝、京东、抖音</p>
+</footer>
+
+<script>
+    let editModeEnabled = false;
+
+    // 页面加载完成后显示
+    window.addEventListener('load', function() {
+        document.body.classList.add('loaded');
+        loadFromCache();
+    });
+
+    // 启用编辑模式
+    function enableEditMode() {
+        editModeEnabled = !editModeEnabled;
+        const editables = document.querySelectorAll('.editable');
+        const indicator = document.getElementById('edit-mode-indicator');
+        
+        editables.forEach(el => {
+            el.contentEditable = editModeEnabled;
+        });
+
+        if (editModeEnabled) {
+            indicator.classList.add('active');
+            document.querySelector('.edit-toolbar .edit-btn.primary').textContent = '禁用编辑模式';
+        } else {
+            indicator.classList.remove('active');
+            document.querySelector('.edit-toolbar .edit-btn.primary').textContent = '启用编辑模式';
+        }
+    }
+
+    // 自动保存编辑内容到localStorage
+    document.addEventListener('blur', function(e) {
+        if (e.target.classList.contains('editable')) {
+            saveToCache();
+        }
+    }, true);
+
+    function saveToCache() {
+        const editables = document.querySelectorAll('.editable');
+        editables.forEach(element => {
+            const key = element.id || 'editable-' + element.textContent.substring(0, 20);
+            localStorage.setItem(key, element.innerHTML);
+        });
+        showSaveIndicator('已保存到缓存');
+    }
+
+    function loadFromCache() {
+        const editables = document.querySelectorAll('.editable');
+        editables.forEach(element => {
+            const key = element.id || 'editable-' + element.textContent.substring(0, 20);
+            const saved = localStorage.getItem(key);
+            if (saved) {
+                element.innerHTML = saved;
+            }
+        });
+    }
+
+    function showSaveIndicator(message = '已自动同步至缓存') {
+        const indicator = document.getElementById('save-indicator');
+        indicator.textContent = message;
+        indicator.style.opacity = '1';
+        setTimeout(() => {
+            indicator.style.opacity = '0';
+        }, 2000);
+    }
+
+    function downloadHTML() {
+        // 更新所有可编辑内容
+        document.querySelectorAll('.editable').forEach(element => {
+            element.setAttribute('data-original', element.innerHTML);
+        });
+
+        // 获取当前HTML
+        const html = document.documentElement.outerHTML;
+        
+        // 创建Blob并下载
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'swimwear_market_analysis_' + new Date().toISOString().split('T')[0] + '.html';
+        link.click();
+        
+        showSaveIndicator('网页已下载！');
+    }
+
+    function resetToDefault() {
+        if (confirm('确定要重置所有内容到默认状态吗？')) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+</script>
+
+
+</body></html>
